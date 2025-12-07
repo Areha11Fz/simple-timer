@@ -125,8 +125,8 @@ class App(ctk.CTk):
     def count_down(self):
         if self.running:
             if self.time_left > 0:
-                # Play sound if within last 10 seconds
-                if self.time_left <= 10:
+                # Play sound if within last 15 seconds
+                if self.time_left <= 15:
                     self.play_tick()
 
                 self.label_time.configure(text=self.format_time(self.time_left))
