@@ -1,4 +1,6 @@
 import customtkinter as ctk
+import threading
+import winsound  
 
 # Set the theme and color palette
 ctk.set_appearance_mode("Dark")
@@ -86,10 +88,21 @@ class App(ctk.CTk):
         mins, secs = divmod(seconds, 60)
         return f"{mins:02d}:{secs:02d}"
 
+    def play_tick(self):
+        """Plays a short click/tick sound"""
+        def _sound():
+            try:
+                # Frequency 1000Hz (Mid-range), Duration 10ms (Very short)
+                # This combination creates a "click" effect
+                winsound.Beep(1000, 10) 
+            except Exception:
+                pass
+        
+        threading.Thread(target=_sound, daemon=True).start()
+
     def start_timer(self):
         if not self.running:
             self.running = True
-            # Disable start button visually and functionally
             self.btn_start.configure(state="disabled", fg_color="gray")
             self.count_down()
 
@@ -97,23 +110,23 @@ class App(ctk.CTk):
         self.running = False
         self.time_left = self.default_seconds
         self.label_time.configure(text=self.format_time(self.time_left))
-        
-        # This is where we re-enable the Start button
+        # Enable Start button
         self.btn_start.configure(state="normal", fg_color="#1f6aa5")
 
     def count_down(self):
         if self.running:
             if self.time_left > 0:
+                # Tick logic for last 10 seconds
+                if self.time_left <= 10:
+                    self.play_tick()
+
                 self.label_time.configure(text=self.format_time(self.time_left))
                 self.time_left -= 1
                 self.after(1000, self.count_down)
             else:
-                # Timer Finished
                 self.label_time.configure(text="00:00")
                 self.running = False
-                
-                # We do NOT re-enable the start button here.
-                # The user must click 'Reset' to enable it again.
+                # Start button remains disabled until Reset is clicked
 
 if __name__ == "__main__":
     app = App()
