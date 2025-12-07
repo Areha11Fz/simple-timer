@@ -1,6 +1,6 @@
 import customtkinter as ctk
 import threading
-import winsound  
+import winsound
 
 # Set the theme and color palette
 ctk.set_appearance_mode("Dark")
@@ -21,6 +21,7 @@ class App(ctk.CTk):
         self.default_seconds = 5 * 60
         self.time_left = self.default_seconds
         self.running = False
+        self.timer_loop = None  # NEW: Tracks the specific 'after' job ID
 
         # --- UI Layout ---
         self.create_widgets()
@@ -71,7 +72,7 @@ class App(ctk.CTk):
         )
         self.btn_start.grid(row=0, column=0, padx=10)
 
-        # Reset Button
+        # Reset Button (Acts as Restart)
         self.btn_reset = ctk.CTkButton(
             self.button_frame, 
             text="RESET", 
@@ -89,12 +90,11 @@ class App(ctk.CTk):
         return f"{mins:02d}:{secs:02d}"
 
     def play_tick(self):
-        """Plays a short click/tick sound"""
+        """Plays a sound on a background thread"""
         def _sound():
             try:
-                # Frequency 1000Hz (Mid-range), Duration 10ms (Very short)
-                # This combination creates a "click" effect
-                winsound.Beep(1000, 10) 
+                # Frequency 1500Hz, Duration 50ms
+                winsound.Beep(1500, 50) 
             except Exception:
                 pass
         
@@ -103,31 +103,44 @@ class App(ctk.CTk):
     def start_timer(self):
         if not self.running:
             self.running = True
+            # Disable start button
             self.btn_start.configure(state="disabled", fg_color="gray")
             self.count_down()
 
     def reset_timer(self):
+        # 1. STOP THE PREVIOUS LOOP IF IT EXISTS
+        if self.timer_loop is not None:
+            self.after_cancel(self.timer_loop)
+            self.timer_loop = None
+            
         self.running = False
+        
+        # 2. Reset time
         self.time_left = self.default_seconds
         self.label_time.configure(text=self.format_time(self.time_left))
-        # Enable Start button
-        self.btn_start.configure(state="normal", fg_color="#1f6aa5")
+        
+        # 3. Auto-start immediately
+        self.start_timer()
 
     def count_down(self):
         if self.running:
             if self.time_left > 0:
-                # Tick logic for last 10 seconds
+                # Play sound if within last 10 seconds
                 if self.time_left <= 10:
                     self.play_tick()
 
                 self.label_time.configure(text=self.format_time(self.time_left))
                 self.time_left -= 1
-                self.after(1000, self.count_down)
+                
+                # Assign the loop ID to self.timer_loop
+                self.timer_loop = self.after(1000, self.count_down)
             else:
+                # Timer Finished
                 self.label_time.configure(text="00:00")
                 self.running = False
-                # Start button remains disabled until Reset is clicked
-
+                self.timer_loop = None
+                # Start button remains disabled
+                
 if __name__ == "__main__":
     app = App()
     app.mainloop()

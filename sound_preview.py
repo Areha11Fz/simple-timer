@@ -1,27 +1,30 @@
 import winsound
 import time
 
-def play_sequence(frequency, duration, name):
-    print(f"\n--- Testing: {name} ---")
-    print(f"Settings: {frequency}Hz, {duration}ms")
-    print("Playing 5 ticks (1 second apart)...")
-    
-    for i in range(5):
-        print(f"Tick {i+1}")
+def clock_tick_sound(frequency=1000, duration=50):
+    """
+    Generates a clock tick sound using the winsound module.
+
+    Args:
+        frequency (int): The frequency of the beep in Hz (range 37-32767).
+        duration (int): The duration of the beep in milliseconds.
+    """
+    try:
         winsound.Beep(frequency, duration)
-        time.sleep(1)
+    except RuntimeError as e:
+        print(f"Could not play sound: {e}")
 
 if __name__ == "__main__":
-    # 1. THIS IS YOUR CURRENT SETTING
-    # Mid-range frequency, extremely short duration
-    play_sequence(1000, 10, "Current Setting (Standard Tick)")
+    print("Clock ticking simulation started. Press Ctrl+C to stop.")
+    try:
+        while True:
+            # Play the "tick" (a short, high-pitched beep)
+            clock_tick_sound(frequency=1500, duration=50)
+            time.sleep(0.5) # Half-second pause
+            
+            # Play the "tock" (a slightly lower-pitched beep)
+            clock_tick_sound(frequency=1000, duration=50)
+            time.sleep(0.5) # Half-second pause
 
-    # 2. Alternative: High Pitch (Mechanical Watch style)
-    # Higher freq, even shorter duration
-    # play_sequence(2500, 5, "Alternative: High Mechanical Click")
-
-    # 3. Alternative: Low Pitch (Wall Clock style)
-    # Lower freq, slightly longer duration
-    # play_sequence(600, 20, "Alternative: Low Wall Clock Tock")
-    
-    print("\nTest Complete.")
+    except KeyboardInterrupt:
+        print("\nClock ticking stopped.")
