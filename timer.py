@@ -1,6 +1,7 @@
 import customtkinter as ctk
 import threading
 import winsound
+import keyboard  # NEW: Library for global hotkeys
 
 # Set the theme and color palette
 ctk.set_appearance_mode("Dark")
@@ -21,7 +22,16 @@ class App(ctk.CTk):
         self.default_seconds = 5 * 60
         self.time_left = self.default_seconds
         self.running = False
-        self.timer_loop = None  # NEW: Tracks the specific 'after' job ID
+        self.timer_loop = None
+
+        # --- Global Keybinds ---
+        # We use lambda + self.after(0, ...) to ensure the command runs 
+        # on the main GUI thread, avoiding crashes.
+        try:
+            keyboard.add_hotkey('f7', lambda: self.after(0, self.start_timer))
+            keyboard.add_hotkey('f8', lambda: self.after(0, self.reset_timer))
+        except ImportError:
+            print("Error: 'keyboard' library not found. Global keys won't work.")
 
         # --- UI Layout ---
         self.create_widgets()
@@ -40,8 +50,8 @@ class App(ctk.CTk):
         # Header
         self.label_header = ctk.CTkLabel(
             self, 
-            text="COUNTDOWN", 
-            font=("Roboto Medium", 14), 
+            text="Global Hotkeys: F7 (Start) / F8 (Reset)", 
+            font=("Roboto Medium", 12), 
             text_color="gray"
         )
         self.label_header.grid(row=0, column=0, pady=(20, 0), sticky="s")
@@ -62,7 +72,7 @@ class App(ctk.CTk):
         # Start Button
         self.btn_start = ctk.CTkButton(
             self.button_frame, 
-            text="START", 
+            text="START (F7)", 
             command=self.start_timer,
             width=120,
             height=40,
@@ -72,10 +82,10 @@ class App(ctk.CTk):
         )
         self.btn_start.grid(row=0, column=0, padx=10)
 
-        # Reset Button (Acts as Restart)
+        # Reset Button
         self.btn_reset = ctk.CTkButton(
             self.button_frame, 
-            text="RESET", 
+            text="RESET (F8)", 
             command=self.reset_timer,
             width=120,
             height=40,
@@ -108,7 +118,7 @@ class App(ctk.CTk):
             self.count_down()
 
     def reset_timer(self):
-        # 1. STOP THE PREVIOUS LOOP IF IT EXISTS
+        # 1. Stop previous loop
         if self.timer_loop is not None:
             self.after_cancel(self.timer_loop)
             self.timer_loop = None
@@ -125,21 +135,19 @@ class App(ctk.CTk):
     def count_down(self):
         if self.running:
             if self.time_left > 0:
-                # Play sound if within last 15 seconds
+                # UPDATED: Play sound if within last 15 seconds
                 if self.time_left <= 15:
                     self.play_tick()
 
                 self.label_time.configure(text=self.format_time(self.time_left))
                 self.time_left -= 1
                 
-                # Assign the loop ID to self.timer_loop
                 self.timer_loop = self.after(1000, self.count_down)
             else:
                 # Timer Finished
                 self.label_time.configure(text="00:00")
                 self.running = False
                 self.timer_loop = None
-                # Start button remains disabled
                 
 if __name__ == "__main__":
     app = App()
