@@ -28,8 +28,8 @@ class App(ctk.CTk):
         # We use lambda + self.after(0, ...) to ensure the command runs 
         # on the main GUI thread, avoiding crashes.
         try:
-            keyboard.add_hotkey('f7', lambda: self.after(0, self.start_timer))
-            keyboard.add_hotkey('f8', lambda: self.after(0, self.reset_timer))
+            keyboard.add_hotkey('f11', lambda: self.after(0, self.start_timer))
+            keyboard.add_hotkey('f9', lambda: self.after(0, self.reset_timer))
         except ImportError:
             print("Error: 'keyboard' library not found. Global keys won't work.")
 
@@ -50,7 +50,7 @@ class App(ctk.CTk):
         # Header
         self.label_header = ctk.CTkLabel(
             self, 
-            text="Global Hotkeys: F7 (Start) / F8 (Reset)", 
+            text="Global Hotkeys: F11 (Start) / F9 (Reset)", 
             font=("Roboto Medium", 12), 
             text_color="gray"
         )
@@ -72,7 +72,7 @@ class App(ctk.CTk):
         # Start Button
         self.btn_start = ctk.CTkButton(
             self.button_frame, 
-            text="START (F7)", 
+            text="START (F11)", 
             command=self.start_timer,
             width=120,
             height=40,
@@ -85,7 +85,7 @@ class App(ctk.CTk):
         # Reset Button
         self.btn_reset = ctk.CTkButton(
             self.button_frame, 
-            text="RESET (F8)", 
+            text="RESET (F9)", 
             command=self.reset_timer,
             width=120,
             height=40,
